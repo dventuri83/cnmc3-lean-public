@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite the paper."
+title: "A Lean 4 formalization of Continuously Non-Malleable Codes in Three Split States"
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/dventuri83/cnmc3-lean-public"
+authors:
+  - family-names: Venturi
+    given-names: Daniele
+    affiliation: "Sapienza University of Rome"
+preferred-citation:
+  type: unpublished
+  title: "Continuously Non-Malleable Codes in Three Split States"
+  authors:
+    - family-names: Venturi
+      given-names: Daniele
+      affiliation: "Sapienza University of Rome"
+  year: 2026

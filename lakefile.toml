@@ -1,0 +1,21 @@
+name = "CnmcLean"
+defaultTargets = ["CnmcLean", "Pseudorandom"]
+# Opt out of the module-system warning on `import Mathlib`: Lake repeats it once per import path,
+# which makes the build log (and Lake's memory) grow exponentially with the import depth.
+allowNonModules = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+linter.unusedSectionVars = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "CnmcLean"
+
+[[lean_lib]]
+name = "Pseudorandom"
