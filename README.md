@@ -49,7 +49,10 @@ functions of Li. In the variant for (L1), some constants are only proved to exis
 ### What is not covered
 
 * Running times. Lean defines the encoder, the decoder and the sampler as algorithms and proves that they are correct, but
-  it does not prove that they are efficient.
+  it does not prove that they are efficient. The paper proves that they run in polynomial time for the code built from the
+  functions of Li, in case (a) given the prime (Lemmas C.9 and C.23, Theorems C.28 and C.30, Corollary C.31). Its proofs
+  use the running times of the cited results (L1), (L1♭) and (L2), and Shoup's algorithm for irreducible polynomials
+  [Shoup90].
 * For the variant in case (a), the claim that the prime can be arbitrary. `remark_4_5` proves it under the hypothesis
   that (L1) holds for every prime.
 * Some remarks. The complete list is at the end of [STATEMENTS.md](STATEMENTS.md).
@@ -120,6 +123,7 @@ Everything is built on [Mathlib](https://github.com/leanprover-community/mathlib
 
 * [Li17] X. Li. Improved non-malleable extractors, non-malleable codes and independent source extractors. STOC 2017; [arXiv:1608.00127](https://arxiv.org/abs/1608.00127).
 * [Li23] X. Li. Two source extractors for asymptotically optimal entropy, and (many) more. FOCS 2023; [arXiv:2303.06802](https://arxiv.org/abs/2303.06802) (numbering of v2).
+* [Shoup90] V. Shoup. New algorithms for finding irreducible polynomials over finite fields. Mathematics of Computation 54 (1990).
 * [Tao08] T. Tao. Product set estimates for non-commutative groups. Combinatorica 28 (2008); [arXiv:math/0601431](https://arxiv.org/abs/math/0601431).
 * [Chat16] E. Chattopadhyay. Explicit two-source extractors and more. PhD thesis, The University of Texas at Austin, 2016.
 * [Bourgain05] J. Bourgain. More on the sum-product phenomenon in prime fields and its applications. International Journal of Number Theory 1 (2005).
