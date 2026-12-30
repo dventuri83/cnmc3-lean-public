@@ -15,9 +15,11 @@ run_cmd do
   let theorems : List Name := [
     -- Section 2
     ``Paper.remark_2_4, ``Paper.theorem_2_8, ``Paper.theorem_2_8_full, ``Paper.theorem_2_8_closed,
+    ``Paper.theorem_2_8_closed_primes,
     -- Section 4: the explicit code
     ``Paper.theorem_4_3, ``Paper.theorem_4_3_full,
     ``Paper.theorem_4_3_closed, ``Paper.theorem_4_3_closed_full,
+    ``Paper.theorem_4_3_closed_primes, ``Paper.theorem_4_3_closed_full_primes, ``Paper.remark_4_5_closed,
     ``Paper.theorem_4_3_b, ``Paper.theorem_4_3_b_full,
     ``Paper.theorem_4_3_b_closed, ``Paper.theorem_4_3_b_closed_full,
     ``Paper.rate_4_3, ``Paper.rate_4_3_b, ``Paper.remark_4_5,

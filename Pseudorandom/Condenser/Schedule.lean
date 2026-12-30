@@ -2,7 +2,7 @@
 # The explicit somewhere condenser: primes, lengths and entropies
 
 `lvA L i` is the bit length of a coordinate at level `i` (`a₀ = ⌈L/3⌉`, `a_{i+1} = ⌈(2a_i+2)/3⌉`),
-`lvQ L i` the smallest prime above `2^{lvA L i}` (at most `2^{lvA L i + 1}` by Bertrand), and
+`lvQ Pc L i` the prime of the choice `Pc` in `(2^{lvA L i}, 2^{lvA L i + 1}]` (`PrimeChoice`), and
 `lvK γ k₀ i` the entropy schedule `k_{i+1} = ⌊γ k_i⌋` with `γ = 2/(3 - η)`, `η` the exponent of the
 incidence theorem. `condRow δ L I s x` is the row `s` of the condenser with `I + 1` levels, as a bit
 string of length `2(lvA L I + 1)`.
@@ -13,6 +13,7 @@ min-entropy `⌊δL⌋` (given `Z`) becomes a somewhere source of rate `0.9`, wi
 [Zuckerman07, Sec. 8.1], in conditional form.
 -/
 import Pseudorandom.Condenser.Iter
+import Pseudorandom.PrimeChoice
 
 open Finset
 
@@ -25,24 +26,6 @@ lemma ST_eps_le (β : ℝ) : ST_prime_field_eps β ≤ 1 / 100 := by
   unfold ST_prime_field_eps ST_prime_field_eps₂ ST_prime_field_eps₃ SG_eps SG_eps₂
   linarith
 
-/-! ### Primes -/
-
-lemma exists_prime_gt (a : ℕ) : ∃ p, 2 ^ a < p ∧ p.Prime := by
-  obtain ⟨p, hp1, hp2⟩ := Nat.exists_infinite_primes (2 ^ a + 1)
-  exact ⟨p, hp1, hp2⟩
-
-open Classical in
-/-- The smallest prime above `2^a`. -/
-noncomputable def nextPrime (a : ℕ) : ℕ := Nat.find (exists_prime_gt a)
-
-lemma nextPrime_spec (a : ℕ) : 2 ^ a < nextPrime a ∧ (nextPrime a).Prime := by
-  classical exact Nat.find_spec (exists_prime_gt a)
-
-lemma nextPrime_le (a : ℕ) : nextPrime a ≤ 2 ^ (a + 1) := by
-  classical
-  obtain ⟨p, hp, h1, h2⟩ := Nat.exists_prime_lt_and_le_two_mul (2 ^ a) (by positivity)
-  exact (Nat.find_min' (exists_prime_gt a) ⟨h1, hp⟩).trans (by rw [pow_succ]; linarith)
-
 /-! ### Lengths -/
 
 /-- The bit length of a coordinate at level `i`. -/
@@ -50,26 +33,28 @@ def lvA (L : ℕ) : ℕ → ℕ
   | 0 => (L + 2) / 3
   | i + 1 => (2 * lvA L i + 4) / 3
 
-/-- The prime of level `i`. -/
-noncomputable def lvQ (L i : ℕ) : ℕ := nextPrime (lvA L i)
+variable (Pc : PrimeChoice)
 
-lemma lvQ_prime (L i : ℕ) : (lvQ L i).Prime := (nextPrime_spec _).2
+/-- The prime of level `i`: the prime of the choice `Pc` in `(2^{a_i}, 2^{a_i+1}]`. -/
+def lvQ (L i : ℕ) : ℕ := Pc.p (lvA L i)
 
-lemma lvQ_gt (L i : ℕ) : 2 ^ lvA L i < lvQ L i := (nextPrime_spec _).1
+lemma lvQ_prime (L i : ℕ) : (lvQ Pc L i).Prime := Pc.prime _
 
-lemma lvQ_le (L i : ℕ) : lvQ L i ≤ 2 ^ (lvA L i + 1) := nextPrime_le _
+lemma lvQ_gt (L i : ℕ) : 2 ^ lvA L i < lvQ Pc L i := Pc.gt _
 
-lemma lvQ_zero (L : ℕ) : 2 ^ L ≤ lvQ L 0 ^ 3 := by
+lemma lvQ_le (L i : ℕ) : lvQ Pc L i ≤ 2 ^ (lvA L i + 1) := Pc.le _
+
+lemma lvQ_zero (L : ℕ) : 2 ^ L ≤ lvQ Pc L 0 ^ 3 := by
   calc 2 ^ L ≤ 2 ^ (3 * lvA L 0) := Nat.pow_le_pow_right (by norm_num) (by simp only [lvA]; omega)
     _ = (2 ^ lvA L 0) ^ 3 := by rw [← pow_mul, mul_comm]
-    _ ≤ lvQ L 0 ^ 3 := Nat.pow_le_pow_left (lvQ_gt L 0).le 3
+    _ ≤ lvQ Pc L 0 ^ 3 := Nat.pow_le_pow_left (lvQ_gt Pc L 0).le 3
 
-lemma lvQ_succ (L i : ℕ) : lvQ L i ^ 2 ≤ lvQ L (i + 1) ^ 3 := by
-  calc lvQ L i ^ 2 ≤ (2 ^ (lvA L i + 1)) ^ 2 := Nat.pow_le_pow_left (lvQ_le L i) 2
+lemma lvQ_succ (L i : ℕ) : lvQ Pc L i ^ 2 ≤ lvQ Pc L (i + 1) ^ 3 := by
+  calc lvQ Pc L i ^ 2 ≤ (2 ^ (lvA L i + 1)) ^ 2 := Nat.pow_le_pow_left (lvQ_le Pc L i) 2
     _ = 2 ^ (2 * lvA L i + 2) := by rw [← pow_mul]; ring_nf
     _ ≤ 2 ^ (3 * lvA L (i + 1)) := Nat.pow_le_pow_right (by norm_num) (by simp only [lvA]; omega)
     _ = (2 ^ lvA L (i + 1)) ^ 3 := by rw [← pow_mul, mul_comm]
-    _ ≤ lvQ L (i + 1) ^ 3 := Nat.pow_le_pow_left (lvQ_gt L (i + 1)).le 3
+    _ ≤ lvQ Pc L (i + 1) ^ 3 := Nat.pow_le_pow_left (lvQ_gt Pc L (i + 1)).le 3
 
 lemma lvA_ge (L i : ℕ) : ((2 : ℝ) / 3) ^ i * (L / 3) ≤ lvA L i := by
   induction i with
@@ -142,7 +127,7 @@ lemma bitsOf_injOn {M v v' : ℕ} (hv : v < 2 ^ M) (hv' : v' < 2 ^ M) (h : bitsO
 /-- **The explicit somewhere condenser**: row `s` after `I + 1` levels. -/
 noncomputable def condRow (L I : ℕ) (s : Fin (I + 1) → Bool) (x : Bits L) :
     Bits (2 * (lvA L I + 1)) :=
-  bitsOf (2 * (lvA L I + 1)) (valPair (lvQ L I) (outRow (lvQ L) I s x))
+  bitsOf (2 * (lvA L I + 1)) (valPair (lvQ Pc L I) (outRow (lvQ Pc L) I s x))
 
 /-! ### The rate theorem -/
 
@@ -166,7 +151,7 @@ theorem cond_rate {δ β : ℝ} (hβ : 0 < β) (hβδ : β ≤ δ) (hβ1 : β �
     (hR : ∀ x z, law P (fun ω => (R ω, Z ω)) (x, z) ≤ (2 : ℝ) ^ (-(⌊δ * L⌋₊ : ℝ)) * w z) :
     ∃ G : Bits L → ζ → Option (Fin (I + 1) → Bool),
       (∀ s u z, law (fib P (fun ω => G (R ω) (Z ω)) (some s))
-        (fun ω => (condRow L I s (R ω), Z ω)) (u, z) ≤
+        (fun ω => (condRow Pc L I s (R ω), Z ω)) (u, z) ≤
           (2 : ℝ) ^ (-((9 / 10 : ℝ) * (2 * ((lvA L I : ℝ) + 1)))) * w z) ∧
       mass (fib P (fun ω => G (R ω) (Z ω)) none) ≤
         (I + 1) * 2 ^ I * ST_C * (2 : ℝ) ^ (-(ST_prime_field_eps β / 2 *
@@ -263,12 +248,12 @@ theorem cond_rate {δ β : ℝ} (hβ : 0 < β) (hβδ : β ≤ δ) (hβ1 : β �
       rw [pow_succ]; ring
     linarith
   -- the conditions of `cond_iter`
-  have hk : ∀ i ≤ I, (lvQ L i : ℝ) ^ β ≤ (2 : ℝ) ^ k (i + 1) ∧
-      (2 : ℝ) ^ k (i + 1) ≤ (lvQ L i : ℝ) ^ (2 - β) := by
+  have hk : ∀ i ≤ I, (lvQ Pc L i : ℝ) ^ β ≤ (2 : ℝ) ^ k (i + 1) ∧
+      (2 : ℝ) ^ k (i + 1) ≤ (lvQ Pc L i : ℝ) ^ (2 - β) := by
     intro i hi
     constructor
-    · calc (lvQ L i : ℝ) ^ β ≤ ((2 : ℝ) ^ (lvA L i + 1)) ^ β :=
-            Real.rpow_le_rpow (by positivity) (by exact_mod_cast lvQ_le L i) hβ.le
+    · calc (lvQ Pc L i : ℝ) ^ β ≤ ((2 : ℝ) ^ (lvA L i + 1)) ^ β :=
+            Real.rpow_le_rpow (by positivity) (by exact_mod_cast lvQ_le Pc L i) hβ.le
         _ = (2 : ℝ) ^ (((lvA L i : ℝ) + 1) * β) := by
             rw [two_rpow_nat, ← Real.rpow_mul (by norm_num)]; push_cast; ring_nf
         _ ≤ (2 : ℝ) ^ (k (i + 1) : ℝ) :=
@@ -279,19 +264,19 @@ theorem cond_rate {δ β : ℝ} (hβ : 0 < β) (hβδ : β ≤ δ) (hβ1 : β �
             Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith [hB i hi])
         _ = ((2 : ℝ) ^ lvA L i) ^ (2 - β) := by
             rw [two_rpow_nat, ← Real.rpow_mul (by norm_num)]
-        _ ≤ (lvQ L i : ℝ) ^ (2 - β) :=
-            Real.rpow_le_rpow (by positivity) (by exact_mod_cast (lvQ_gt L i).le) (by linarith)
-  obtain ⟨G, hG1, hG2⟩ := cond_iter (lvQ_prime L) (lvQ_zero L) (lvQ_succ L) β hβ k I hk hP R Z w
+        _ ≤ (lvQ Pc L i : ℝ) ^ (2 - β) :=
+            Real.rpow_le_rpow (by positivity) (by exact_mod_cast (lvQ_gt Pc L i).le) (by linarith)
+  obtain ⟨G, hG1, hG2⟩ := cond_iter (lvQ_prime Pc L) (lvQ_zero Pc L) (lvQ_succ Pc L) β hβ k I hk hP R Z w
     hw hR
   have hw0 : ∀ z, 0 ≤ w z := fun z => (law_nonneg hP Z z).trans (hw z)
   refine ⟨G, fun s u z => ?_, hG2.trans ?_⟩
   · -- the row as a bit string
-    haveI : NeZero (lvQ L I) := ⟨(lvQ_prime L I).ne_zero⟩
-    have hM : lvQ L I ^ 2 ≤ 2 ^ (2 * (lvA L I + 1)) := by
-      calc lvQ L I ^ 2 ≤ (2 ^ (lvA L I + 1)) ^ 2 := Nat.pow_le_pow_left (lvQ_le L I) 2
+    haveI : NeZero (lvQ Pc L I) := ⟨(lvQ_prime Pc L I).ne_zero⟩
+    have hM : lvQ Pc L I ^ 2 ≤ 2 ^ (2 * (lvA L I + 1)) := by
+      calc lvQ Pc L I ^ 2 ≤ (2 ^ (lvA L I + 1)) ^ 2 := Nat.pow_le_pow_left (lvQ_le Pc L I) 2
         _ = 2 ^ (2 * (lvA L I + 1)) := by rw [← pow_mul, mul_comm]
     refine (law_inj_le (fib_nonneg hP _ _)
-      (fun v => bitsOf (2 * (lvA L I + 1)) (valPair (lvQ L I) v)) (S := Set.univ)
+      (fun v => bitsOf (2 * (lvA L I + 1)) (valPair (lvQ Pc L I) v)) (S := Set.univ)
       (fun _ => trivial)
       (fun v _ v' _ h => valPair_injective (bitsOf_injOn ((valPair_lt v).trans_le hM)
         ((valPair_lt v').trans_le hM) h))

@@ -48,14 +48,14 @@ lemma wme_swap {φ γ : Type} [Fintype φ] [DecidableEq φ] [DecidableEq γ] {P 
   rw [e1, e2]; exact h y (z, f)
 
 /-- The rows of the construction: `S_{i,s} = condRow(R_i)`. -/
-noncomputable def rowsOf (m0 I : ℕ) (R : Fin 11 → Bits m0) :
+noncomputable def rowsOf (Pc : PrimeChoice) (m0 I : ℕ) (R : Fin 11 → Bits m0) :
     Fin 11 × (Fin (I + 1) → Bool) → Bits (2 * (lvA m0 I + 1)) :=
-  fun i => condRow m0 I i.2 (R i.1)
+  fun i => condRow Pc m0 I i.2 (R i.1)
 
 set_option maxHeartbeats 4000000 in
 set_option synthInstance.maxSize 16384 in
 /-- **One row.** -/
-theorem row_bound (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ ω, 0 ≤ P ω) {A : Ω → α}
+theorem row_bound (Pc : PrimeChoice) (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ ω, 0 ≤ P ω) {A : Ω → α}
     {B : Ω → β} {Z : Ω → ζ} (hM : Markov P A Z B) (xf x'f : α → Bits d) (yf y'f : β → Bits d)
     (rowf row'f : α → ζ → Fin 11 → Bits m0)
     (adv : Fin 11 × (Fin (I + 1) → Bool) → Fin ℓ → Bool) (hadv : Function.Injective adv)
@@ -84,9 +84,9 @@ theorem row_bound (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ ω,
       2 * (2 : ℝ) ^ (-(u : ℝ))) + (2 : ℝ) ^ (2 * ((lvA m0 I : ℝ) + 1) -
         ((9 / 10 : ℝ) * (2 * ((lvA m0 I : ℝ) + 1)) - e1)) * (2 : ℝ) ^ (-(uh : ℝ)) ≤ 1) :
     dev P (fun ω => cbOut t ℓ u mo d (lvA m0 I) rh adv (xf (A ω)) (yf (B ω))
-        (rowsOf m0 I (rowf (A ω) (Z ω))))
+        (rowsOf Pc m0 I (rowf (A ω) (Z ω))))
       (fun ω => (cbOut t ℓ u mo d (lvA m0 I) rh adv (x'f (A ω)) (y'f (B ω))
-        (rowsOf m0 I (row'f (A ω) (Z ω))), B ω)) ≤
+        (rowsOf Pc m0 I (row'f (A ω) (Z ω))), B ω)) ≤
       ((9 ^ ℓ * (4 * (2 : ℝ) ^ (-(u : ℝ)) + 3 * ((2 : ℝ) ^ (2 * ((lvA m0 I : ℝ) + 1) -
           ((9 / 10 : ℝ) * (2 * ((lvA m0 I : ℝ) + 1)) - e1)) * (2 : ℝ) ^ (-(uh : ℝ)))) +
           (2 : ℝ) ^ (-s7)) +
@@ -110,13 +110,13 @@ theorem row_bound (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ ω,
       (2 : ℝ) ^ (-(⌊δc * m0⌋₊ : ℝ)) * w z := fun x z =>
     (hR x z).trans (mul_le_mul_of_nonneg_right
       (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)) (hw0 z))
-  obtain ⟨G, hrow, hbad⟩ := cond_rate hβc hβδ hβ1 I m0 hI1 hI2 hL hLδ hP Rj Zj w (fun _ => le_rfl)
+  obtain ⟨G, hrow, hbad⟩ := cond_rate Pc hβc hβδ hβ1 I m0 hI1 hI2 hL hLδ hP Rj Zj w (fun _ => le_rfl)
     hRr
   set Wsel : Ω → Option (Fin (I + 1) → Bool) := fun ω => G (Rj ω) (Zj ω) with hWsel
   set Out : Ω → Bits mo := fun ω => cbOut t ℓ u mo d (lvA m0 I) rh adv (xf (A ω)) (yf (B ω))
-    (rowsOf m0 I (rowf (A ω) (Z ω))) with hOut
+    (rowsOf Pc m0 I (rowf (A ω) (Z ω))) with hOut
   set Cd : Ω → Bits mo × β := fun ω => (cbOut t ℓ u mo d (lvA m0 I) rh adv (x'f (A ω)) (y'f (B ω))
-    (rowsOf m0 I (row'f (A ω) (Z ω))), B ω) with hCd
+    (rowsOf Pc m0 I (row'f (A ω) (Z ω))), B ω) with hCd
   set c1 : ℝ := 9 ^ ℓ * (4 * (2 : ℝ) ^ (-(u : ℝ)) + 3 * ((2 : ℝ) ^ (2 * ((lvA m0 I : ℝ) + 1) -
       ((9 / 10 : ℝ) * (2 * ((lvA m0 I : ℝ) + 1)) - e1)) * (2 : ℝ) ^ (-(uh : ℝ)))) +
       (2 : ℝ) ^ (-s7) with hc1
@@ -139,7 +139,7 @@ theorem row_bound (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ ω,
     have hYs : WME Ps (fun ω => yf (B ω)) Zj kY := by
       rw [ePs]; exact wme_mul hP hMj (fun b _ => yf b) h hh0 hYj
     obtain ⟨Gd, hGd, hlossd, hdrop⟩ := drop_light (γ := Bits (2 * (lvA m0 I + 1))) hPs0 (Z := Zj) w hw0 e1
-    have hSd := hdrop (fun ω => condRow m0 I s (Rj ω)) ((9 / 10 : ℝ) * (2 * ((lvA m0 I : ℝ) + 1)))
+    have hSd := hdrop (fun ω => condRow Pc m0 I s (Rj ω)) ((9 / 10 : ℝ) * (2 * ((lvA m0 I : ℝ) + 1)))
       (hrow s)
     set Qs : Ω → ℝ := fun ω => Ps ω * Gd (Zj ω) with hQs
     have hQs0 : ∀ ω, 0 ≤ Qs ω := fun ω => mul_nonneg (hPs0 ω) (hGd _).1
@@ -159,16 +159,16 @@ theorem row_bound (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ ω,
         cme_of_mass (fun ω => (hQsle ω).trans (hPsle ω)) heavy hXj
       obtain ⟨i1, hi1⟩ := exists_ne ((j, s) : Fin 11 × (Fin (I + 1) → Bool))
       set sfJ : Fin 11 × (Fin (I + 1) → Bool) → α → Bits m0 × ζ → Bits (2 * (lvA m0 I + 1)) :=
-        fun i a zj => condRow m0 I i.2 (rowf a zj.2 i.1) with hsfJ
+        fun i a zj => condRow Pc m0 I i.2 (rowf a zj.2 i.1) with hsfJ
       set s'fJ : Fin 11 × (Fin (I + 1) → Bool) → α → Bits m0 × ζ → Bits (2 * (lvA m0 I + 1)) :=
-        fun i a zj => if i = (j, s) then condRow m0 I s zj.1 else condRow m0 I i.2 (row'f a zj.2 i.1)
+        fun i a zj => if i = (j, s) then condRow Pc m0 I s zj.1 else condRow Pc m0 I i.2 (row'f a zj.2 i.1)
         with hs'fJ
       have hSd' : WME Qs (fun ω => sfJ (j, s) (A ω) (Zj ω)) Zj
           ((9 / 10 : ℝ) * (2 * ((lvA m0 I : ℝ) + 1)) - e1) := hSd
-      have hs'0 : ∀ a zj, s'fJ (j, s) a zj = condRow m0 I s zj.1 := fun a zj => by
+      have hs'0 : ∀ a zj, s'fJ (j, s) a zj = condRow Pc m0 I s zj.1 := fun a zj => by
         simp only [hs'fJ, if_pos rfl]
       have hpart := part_bound t ℓ u mo d (lvA m0 I) rh uh hQs0 hMQ xf x'f yf y'f sfJ s'fJ
-        adv hadv (j, s) i1 hi1 (fun zj => condRow m0 I s zj.1) hs'0 e
+        adv hadv (j, s) i1 hi1 (fun zj => condRow Pc m0 I s zj.1) hs'0 e
         hYQ hSd' hXQ hs7 hb hrh hlogd hkY hlogX hlogY hX0n hY0n hkx0 hny hsmall
       have eO : (fun ω => cbOut t ℓ u mo d (lvA m0 I) rh adv (xf (A ω)) (yf (B ω))
           (fun i => sfJ i (A ω) (Zj ω))) = Out := rfl

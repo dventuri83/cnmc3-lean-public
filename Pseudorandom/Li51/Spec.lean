@@ -42,7 +42,7 @@ structure Good (d : ℕ) : Prop where
   gcd : (2 : ℝ) ^ (-(ST_prime_field_eps βc / 2 *
     (βc * (((2 : ℝ) / 3) ^ (lvI + 1) * m0 d) - 5))) ≤ g d
   gC : (2 : ℝ) ^ (-(β44 * m0 d)) ≤ g d
-  gD : Dd d ≤ g d
+  gD : ((1 / 2) * d + 13 / 2) * (2 : ℝ) ^ (-((1 / 25 : ℝ) * d - 2)) ≤ g d
   gK : Ktot * g d ≤ (2 : ℝ) ^ (-(γ / 2 * d))
   gs : (12 * 9 ^ ℓC + 7) * g d ≤ 1
 
@@ -77,8 +77,9 @@ lemma card_t : Fintype.card (Fin tC) = Fintype.card (Bool × ιC) := by
 set_option maxHeartbeats 4000000 in
 set_option synthInstance.maxSize 16384 in
 /-- **[Li23, Lemma 5.1] for `liCB`**, for one good `d`. -/
-theorem liCB_strong {d : ℕ} (hd : Good d) (a : ℕ) (ha : (a : ℝ) ≤ β44 * m0 d) {ε : ℝ}
-    (hε : (2 : ℝ) ^ (-(γ / 2 * d)) ≤ ε) : IsStrongCB (liCB d a) (0.9 * d) ε := by
+theorem liCB_strong (Q : LiPrimes) {d : ℕ} (hd : Good d) (a : ℕ) (ha : (a : ℝ) ≤ β44 * m0 d)
+    {ε : ℝ} (hε : (2 : ℝ) ^ (-(γ / 2 * d)) ≤ ε) : IsStrongCB (liCBP Q d a) (0.9 * d) ε := by
+  have hgD : Dd Q.ip d ≤ g d := (Dd_le Q.ip d).trans hd.gD
   intro PX PY hX hY α α' hne
   rw [isStrongCB_sum_eq_dev]
   have hP := prodW_nonneg PX PY
@@ -108,18 +109,18 @@ theorem liCB_strong {d : ℕ} (hd : Good d) (a : ℕ) (ha : (a : ℝ) ≤ β44 *
   change _ ≤ Ku * uu d at hny
   have hg0 : 0 ≤ g d := by unfold g; positivity
   have h9 : (0 : ℝ) ≤ 9 ^ ℓC := by positivity
-  have hc := chain_bound tC ℓC (uu d) (uu d) d (m0 d) lvI (rh d) (uh d) hP
+  have hc := chain_bound Q.cond tC ℓC (uu d) (uu d) d (m0 d) lvI (rh d) (uh d) hP
     (A := fun ω => ω.1) (B := fun ω => ω.2) hI Prod.fst Prod.snd Prod.fst Prod.snd
-    (fun y => (prefixBits y : AdvCB.Bits (2 * hh d))) (fun x y1 => ipOut (hh d) (m0 d) x y1)
-    (thm44 (m0 d) a hd.m44 ha) hne advE advE_injective (Fintype.equivOfCardEq card_t)
-    (D := Dd d) (l1 := ((4 * hh d : ℕ) : ℝ)) (s1 := (d : ℝ) / 100) (e3 := (d : ℝ) / 1000)
+    (fun y => (prefixBits y : AdvCB.Bits (2 * hh d))) (fun x y1 => ipOut Q.ip (hh d) (m0 d) x y1)
+    (thm44 Q.cz (m0 d) a hd.m44 ha) hne advE advE_injective (Fintype.equivOfCardEq card_t)
+    (D := Dd Q.ip d) (l1 := ((4 * hh d : ℕ) : ℝ)) (s1 := (d : ℝ) / 100) (e3 := (d : ℝ) / 1000)
     (kX0 := 0.9 * d) (kY0 := 0.9 * d)
-    (ip_bits_dev (hh d) (m0 d) d hP hI Prod.fst Prod.fst Prod.snd (by unfold hh; omega) hX' hY')
+    (ip_bits_dev Q.ip (hh d) (m0 d) d hP hI Prod.fst Prod.fst Prod.snd (by unfold hh; omega) hX' hY')
     hX' hY'
     (by simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
         rw [Real.rpow_natCast]; push_cast; rw [← pow_add]; ring_nf; rfl)
-    (Dd_nonneg d)
-    (by linarith [hd.gD, hd.g1, hd.gs, mul_nonneg (by positivity : (0 : ℝ) ≤ 12 * 9 ^ ℓC) hg0])
+    (Dd_nonneg Q.ip d)
+    (by linarith [hgD, hd.g1, hd.gs, mul_nonneg (by positivity : (0 : ℝ) ≤ 12 * 9 ^ ℓC) hg0])
     (by linarith [hd.kC]) (by positivity)
     (δc := βc) (βc := βc) (e1 := ((bb d : ℝ) + 1) / 100) (e2 := (d : ℝ) / 1000)
     (s7 := (d : ℝ) / 100) βc_pos le_rfl (βc_le.trans (by norm_num)) lvI_spec.1 lvI_spec.2
@@ -154,15 +155,15 @@ theorem liCB_strong {d : ℕ} (hd : Good d) (a : ℕ) (ha : (a : ℝ) ≤ β44 *
   have hST : (0 : ℝ) ≤ ((lvI : ℝ) + 1) * 2 ^ lvI * (ST_C : ℝ) := by positivity
   have h2I : (0 : ℝ) ≤ 2 ^ (lvI + 1) := by positivity
   unfold Ktot
-  nlinarith [hd.g1, hd.g2, hd.gu, hd.gX, hd.ge1, hd.gcd, hd.gC, hd.gD,
+  nlinarith [hd.g1, hd.g2, hd.gu, hd.gX, hd.ge1, hd.gcd, hd.gC, hgD,
     mul_le_mul_of_nonneg_left hd.gu h9, mul_le_mul_of_nonneg_left hd.gX h9,
     mul_le_mul_of_nonneg_left hd.gcd hST, mul_le_mul_of_nonneg_left hd.ge1 h2I,
     mul_le_mul_of_nonneg_left hd.g2 h2I]
 
 /-- **[Li23, Lemma 5.1]** with the constants `liC`, `liCv`, for the explicit function `liCB`. -/
-theorem liCB_spec (d : ℕ) (hd : liD0 ≤ d) (a : ℕ) (ε : ℝ) (h0 : 0 < ε) (h1 : ε < 1 / 2)
-    (hC : liC * (a + Real.logb 2 (1 / ε)) ≤ d) :
-    liCv * d ≤ uu d ∧ IsStrongCB (liCB d a) (0.9 * d) ε := by
+theorem liCB_spec (Q : LiPrimes) (d : ℕ) (hd : liD0 ≤ d) (a : ℕ) (ε : ℝ) (h0 : 0 < ε)
+    (h1 : ε < 1 / 2) (hC : liC * (a + Real.logb 2 (1 / ε)) ≤ d) :
+    liCv * d ≤ uu d ∧ IsStrongCB (liCBP Q d a) (0.9 * d) ε := by
   have hg := good_of_le hd
   refine ⟨hg.cv, ?_⟩
   have hC1 := liC_gt
@@ -195,14 +196,19 @@ theorem liCB_spec (d : ℕ) (hd : liD0 ≤ d) (a : ℕ) (ε : ℝ) (h0 : 0 < ε)
       rw [one_div, Real.logb_inv, neg_neg, Real.rpow_logb (by norm_num) (by norm_num) h0]
     rw [e]
     exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
-  exact liCB_strong hg a ha he
+  exact liCB_strong Q hg a ha he
 
-/-- **(L1) as an object, for the explicit construction**: the family `liCB` with its lengths. -/
-noncomputable def liFam : CBFam liC liCv where
+/-- **(L1) as an object, for the explicit construction with the primes `Q`**: the family
+`liCBP Q` with its lengths. The constants `liC`, `liCv` and the threshold `liD0` do not depend
+on `Q`. -/
+noncomputable def liFamP (Q : LiPrimes) : CBFam liC liCv where
   d₀ := liD0
   len d _ _ := uu d
-  cb d a _ := liCB d a
-  spec d hd a ε h0 h1 hC := liCB_spec d hd a ε h0 h1 hC
+  cb d a _ := liCBP Q d a
+  spec d hd a ε h0 h1 hC := liCB_spec Q d hd a ε h0 h1 hC
+
+/-- **(L1) as an object, for the explicit construction**: the family `liCB` (least primes). -/
+noncomputable def liFam : CBFam liC liCv := liFamP LiPrimes.least
 
 /-- In particular the Lean predicate `CorrelationBreaker` holds, with the constants `liC`, `liCv`. -/
 theorem correlationBreaker_li : CorrelationBreaker liC liCv := liFam.correlationBreaker

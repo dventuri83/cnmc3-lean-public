@@ -14,6 +14,7 @@ function of the first source has no fixed points, which is the hypothesis of The
 -/
 import Pseudorandom.AdvCB.Lemma42
 import Pseudorandom.NMExt.Theorem20Asym
+import Pseudorandom.PrimeChoice
 
 open Finset
 
@@ -319,20 +320,6 @@ end Arith
 
 section Construction
 
-lemma exists_prime_window (q : ℕ) : ∃ p, p.Prime ∧ 2 ^ q < p ∧ p ≤ 2 ^ (q + 1) := by
-  obtain ⟨p, hp, h1, h2⟩ := Nat.exists_prime_lt_and_le_two_mul (2 ^ q) (by positivity)
-  exact ⟨p, hp, h1, by rw [pow_succ]; linarith⟩
-
-/-- The least prime in `(2^q, 2^{q+1}]` (Bertrand's postulate). -/
-noncomputable def prW (q : ℕ) : ℕ+ :=
-  ⟨Nat.find (exists_prime_window q), (Nat.find_spec (exists_prime_window q)).1.pos⟩
-
-instance prW_fact (q : ℕ) : Fact ((prW q : ℕ).Prime) := ⟨(Nat.find_spec (exists_prime_window q)).1⟩
-
-lemma prW_lt (q : ℕ) : 2 ^ q < (prW q : ℕ) := (Nat.find_spec (exists_prime_window q)).2.1
-
-lemma prW_le (q : ℕ) : (prW q : ℕ) ≤ 2 ^ (q + 1) := (Nat.find_spec (exists_prime_window q)).2.2
-
 /-- `2^μ` as a positive natural number (the output size of the extractor). -/
 def pow2 (μ : ℕ) : ℕ+ := ⟨2 ^ μ, by positivity⟩
 
@@ -357,9 +344,11 @@ lemma embB_injective {m μ : ℕ} (hμ : μ ≤ m) : Function.Injective (embB m 
   exact ZMod.val_injective _ this
 
 /-- The non-malleable somewhere condenser with advice of [Li23, Theorem 4.4], with our extractor:
-ten blocks of `m` bits, advice of `a` bits, output of `μ` bits padded to `m` bits, eleven rows. -/
-noncomputable def advSRcond (m a μ : ℕ) : (Fin 10 → Bits m) → Bits a → Fin 11 → Bits m :=
-  cond (E10 (prW (m + a)) (pow2 μ)) (embB m μ)
+ten blocks of `m` bits, advice of `a` bits, output of `μ` bits padded to `m` bits, eleven rows. The
+extractor works over `𝔽_p` with `p = P.p (m + a)`, a prime in `(2^{m+a}, 2^{m+a+1}]`. -/
+noncomputable def advSRcond (P : Prob.PrimeChoice) (m a μ : ℕ) :
+    (Fin 10 → Bits m) → Bits a → Fin 11 → Bits m :=
+  cond (E10 (P.pnat (m + a)) (pow2 μ)) (embB m μ)
 
 end Construction
 
@@ -370,9 +359,10 @@ set_option linter.constructorNameAsVariable false
 
 /-- **[Li23, Theorem 4.4]**: there is `β > 0` such that for all large `m` and every advice length
 `a ≤ βm`, `advSRcond m a ⌊67βm⌋` is a `(10m - βm, βm, 2^{-βm})` non-malleable somewhere condenser
-with advice (input `10m` bits, eleven rows of `m` bits). -/
-theorem theorem_4_4 : ∃ β : ℝ, 0 < β ∧ ∃ m₀ : ℕ, ∀ m a : ℕ, m₀ ≤ m → (a : ℝ) ≤ β * m →
-    IsNMSCond (advSRcond m a ⌊67 * (β * m)⌋₊) (10 * m - β * m) ((2 : ℝ) ^ (-(β * m)))
+with advice (input `10m` bits, eleven rows of `m` bits). `β` and `m₀` do not depend on the choice
+`P` of the primes. -/
+theorem theorem_4_4 : ∃ β : ℝ, 0 < β ∧ ∃ m₀ : ℕ, ∀ (P : Prob.PrimeChoice) (m a : ℕ), m₀ ≤ m →
+    (a : ℝ) ≤ β * m → IsNMSCond (advSRcond P m a ⌊67 * (β * m)⌋₊) (10 * m - β * m) ((2 : ℝ) ^ (-(β * m)))
       ((2 : ℝ) ^ (-(β * m))) := by
   obtain ⟨δ0, hδ0, p₀, H⟩ := theorem_11_2_20
   set δ := min δ0 1 with hδ_def
@@ -381,7 +371,7 @@ theorem theorem_4_4 : ∃ β : ℝ, 0 < β ∧ ∃ m₀ : ℕ, ∀ m a : ℕ, m�
   have hδδ0 : δ ≤ δ0 := min_le_left _ _
   set β := δ / 140 with hβ_def
   have hβ : 0 < β := by positivity
-  refine ⟨β, hβ, max p₀ (⌈15 / β⌉₊ + 1), fun m a hm ha => ?_⟩
+  refine ⟨β, hβ, max p₀ (⌈15 / β⌉₊ + 1), fun Pc m a hm ha => ?_⟩
   have hmp : p₀ ≤ m := le_of_max_le_left hm
   have hm15 : 15 ≤ β * m := by
     have h1 : ⌈15 / β⌉₊ + 1 ≤ m := le_of_max_le_right hm
@@ -390,7 +380,7 @@ theorem theorem_4_4 : ∃ β : ℝ, 0 < β ∧ ∃ m₀ : ℕ, ∀ m a : ℕ, m�
   set u : ℝ := β * m with hu_def
   have hu0 : 0 ≤ u := by linarith
   set q := m + a
-  set p := prW q
+  set p := Pc.pnat q
   set μ := ⌊67 * u⌋₊
   set M := pow2 μ
   set P : ℝ := (p : ℝ) with hP_def
@@ -428,12 +418,12 @@ theorem theorem_4_4 : ∃ β : ℝ, 0 < β ∧ ∃ m₀ : ℕ, ∀ m a : ℕ, m�
   have hW2 : (W : ℝ) ≤ 6 * u + 1 := (Nat.ceil_lt_add_one (by positivity)).le
   have hwr : (w : ℝ) = (2 : ℝ) ^ (W : ℝ) := two_nat W
   -- the prime `p`
-  have hp1 : 2 ^ (m + a) ≤ (p : ℕ) := (prW_lt q).le
+  have hp1 : 2 ^ (m + a) ≤ (p : ℕ) := (Pc.gt q).le
   have hP1 : (2 : ℝ) ^ ((m : ℝ) + a) ≤ P := by
     rw [← Nat.cast_add, ← two_nat]; exact Nat.cast_le.2 hp1
   have hP2 : P ≤ (2 : ℝ) ^ ((m : ℝ) + a + 1) := by
     rw [show (m : ℝ) + a + 1 = ((m + a + 1 : ℕ) : ℝ) by push_cast; ring, ← two_nat]
-    exact Nat.cast_le.2 (prW_le q)
+    exact Nat.cast_le.2 (Pc.le q)
   have hP0 : 0 < P := lt_of_lt_of_le (by positivity) hP1
   have hpp₀ : p₀ ≤ (p : ℕ) := by
     refine hmp.trans (le_trans ?_ hp1)

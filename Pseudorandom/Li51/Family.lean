@@ -34,10 +34,10 @@ lemma β44_pos : 0 < β44 := (Classical.choose_spec AdvCB.theorem_4_4).1
 
 noncomputable def m44 : ℕ := Classical.choose (Classical.choose_spec AdvCB.theorem_4_4).2
 
-lemma thm44 (m a : ℕ) (hm : m44 ≤ m) (ha : (a : ℝ) ≤ β44 * m) :
-    IsNMSCond (advSRcond m a ⌊67 * (β44 * m)⌋₊) (10 * m - β44 * m) ((2 : ℝ) ^ (-(β44 * m)))
+lemma thm44 (Pc : PrimeChoice) (m a : ℕ) (hm : m44 ≤ m) (ha : (a : ℝ) ≤ β44 * m) :
+    IsNMSCond (advSRcond Pc m a ⌊67 * (β44 * m)⌋₊) (10 * m - β44 * m) ((2 : ℝ) ^ (-(β44 * m)))
       ((2 : ℝ) ^ (-(β44 * m))) :=
-  Classical.choose_spec (Classical.choose_spec AdvCB.theorem_4_4).2 m a hm ha
+  Classical.choose_spec (Classical.choose_spec AdvCB.theorem_4_4).2 Pc m a hm ha
 
 noncomputable def βc : ℝ := min β44 (1 / 20)
 
@@ -97,11 +97,26 @@ noncomputable def uu (d : ℕ) : ℕ := rh d / Ku
 def hh (d : ℕ) : ℕ := 3 * d / 20
 noncomputable def μ (d : ℕ) : ℕ := ⌊67 * (β44 * m0 d)⌋₊
 
-/-- **The explicit correlation breaker.** -/
-noncomputable def liCB (d a : ℕ) (x y : AdvCB.Bits d) (α : AdvCB.Bits a) : AdvCB.Bits (uu d) :=
+/-- The primes of the construction: one choice for the extractor of Theorem 4.4 (`cz`), one for
+the inner product (`ip`) and one for the levels of the somewhere condenser (`cond`). -/
+structure LiPrimes where
+  cz : PrimeChoice
+  ip : PrimeChoice
+  cond : PrimeChoice
+
+/-- The least prime in every window, for the three uses. -/
+noncomputable def LiPrimes.least : LiPrimes := ⟨PrimeChoice.least, PrimeChoice.least, PrimeChoice.least⟩
+
+/-- **The explicit correlation breaker**, for the primes `Q`. -/
+noncomputable def liCBP (Q : LiPrimes) (d a : ℕ) (x y : AdvCB.Bits d) (α : AdvCB.Bits a) :
+    AdvCB.Bits (uu d) :=
   cbOut tC ℓC (uu d) (uu d) d (bb d) (rh d) advE x y
-    (rowsOf (m0 d) lvI (advSRcond (m0 d) a (μ d)
-      (ipOut (hh d) (m0 d) x (prefixBits y : AdvCB.Bits (2 * hh d))) α))
+    (rowsOf Q.cond (m0 d) lvI (advSRcond Q.cz (m0 d) a (μ d)
+      (ipOut Q.ip (hh d) (m0 d) x (prefixBits y : AdvCB.Bits (2 * hh d))) α))
+
+/-- **The explicit correlation breaker**, with the least prime in every window. -/
+noncomputable def liCB (d a : ℕ) (x y : AdvCB.Bits d) (α : AdvCB.Bits a) : AdvCB.Bits (uu d) :=
+  liCBP LiPrimes.least d a x y α
 
 /-! ### The length of the state of the correlation breaker -/
 

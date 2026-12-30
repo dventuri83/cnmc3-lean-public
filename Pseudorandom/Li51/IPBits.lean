@@ -15,10 +15,10 @@ open Finset Cnmc Cnmc.Explicit NMExt
 
 namespace Prob
 
-/-- The prime of the inner product: the first prime above `2^h`. -/
-noncomputable def ipPrime (h : ℕ) : ℕ+ := ⟨nextPrime h, (nextPrime_spec h).2.pos⟩
+/-- The prime of the inner product: the prime of the choice `Pc` in `(2^h, 2^{h+1}]`. -/
+def ipPrime (Pc : PrimeChoice) (h : ℕ) : ℕ+ := Pc.pnat h
 
-instance ipPrime_fact (h : ℕ) : Fact (ipPrime h : ℕ).Prime := ⟨(nextPrime_spec h).2⟩
+instance ipPrime_fact (Pc : PrimeChoice) (h : ℕ) : Fact (ipPrime Pc h : ℕ).Prime := ⟨Pc.prime h⟩
 
 /-- The modulus `M = 2^{10 m₀}`. -/
 def ipMod (m0 : ℕ) : ℕ+ := ⟨2 ^ (10 * m0), by positivity⟩
@@ -55,9 +55,9 @@ representative in `[0, M)` (digit `k` has weight `2^k`), cut into blocks by `fin
     (((Equiv.arrowCongr finProdFinEquiv.symm finTwoEquiv)).trans (Equiv.curry _ _ _))
 
 /-- The first step of the construction: `V = IP(Enc(x₁), Enc(y₁)) mod M`. -/
-noncomputable def ipOut (h m0 : ℕ) {d : ℕ} (x : Bits d) (y1 : Bits (2 * h)) : Fin 10 → Bits m0 :=
-  ipEquiv m0 (redM (ipPrime h) (ipMod m0)
-    (IP (encIP (ipPrime h) (prefixBits x : Bits (2 * h))) (encIP (ipPrime h) y1)))
+noncomputable def ipOut (Pc : PrimeChoice) (h m0 : ℕ) {d : ℕ} (x : Bits d) (y1 : Bits (2 * h)) : Fin 10 → Bits m0 :=
+  ipEquiv m0 (redM (ipPrime Pc h) (ipMod m0)
+    (IP (encIP (ipPrime Pc h) (prefixBits x : Bits (2 * h))) (encIP (ipPrime Pc h) y1)))
 
 variable {Ω α β : Type} [Fintype Ω] [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
@@ -99,18 +99,18 @@ lemma card_filter_prefix_le {d a : ℕ} (had : a ≤ d) (y : Bits a) :
 
 /-- **The inner product step.** If `X` and `Y` have min-entropy `k` and `A ⊥ B`, then `V` is close
 to uniform given `(Y₁, Y₁')`. -/
-theorem ip_bits_dev (h m0 d : ℕ) {P : Ω → ℝ} (hP : ∀ ω, 0 ≤ P ω) {A : Ω → α} {B : Ω → β}
+theorem ip_bits_dev (Pc : PrimeChoice) (h m0 d : ℕ) {P : Ω → ℝ} (hP : ∀ ω, 0 ≤ P ω) {A : Ω → α} {B : Ω → β}
     (hI : Indep P A B) (xf : α → Bits d) (yf y'f : β → Bits d) (h2h : 2 * h ≤ d) {k : ℝ}
     (hX : MinEnt P (fun ω => xf (A ω)) k) (hY : MinEnt P (fun ω => yf (B ω)) k) :
-    dev P (fun ω => ipOut h m0 (xf (A ω)) (prefixBits (yf (B ω)) : Bits (2 * h)))
+    dev P (fun ω => ipOut Pc h m0 (xf (A ω)) (prefixBits (yf (B ω)) : Bits (2 * h)))
       (fun ω => ((prefixBits (yf (B ω)) : Bits (2 * h)), (prefixBits (y'f (B ω)) : Bits (2 * h)))) ≤
-      (1 / 2) * (((ipMod m0 : ℕ) : ℝ) * (6 * Real.log (ipPrime h : ℕ) + 6) * (ipPrime h : ℕ) *
+      (1 / 2) * (((ipMod m0 : ℕ) : ℝ) * (6 * Real.log (ipPrime Pc h : ℕ) + 6) * (ipPrime Pc h : ℕ) *
         (2 : ℝ) ^ (-((k - (d - 2 * h) + (k - (d - 2 * h))) / 2)) +
-        ((ipMod m0 : ℕ) : ℝ) / (ipPrime h : ℕ)) * mass P := by
+        ((ipMod m0 : ℕ) : ℝ) / (ipPrime Pc h : ℕ)) * mass P := by
   classical
-  set n := ipPrime h with hn
+  set n := ipPrime Pc h with hn
   have hn2 : 2 ^ (2 * h) ≤ (n : ℕ) ^ 2 := by
-    have := (nextPrime_spec h).1
+    have := Pc.gt h
     rw [pow_mul']; exact Nat.pow_le_pow_left this.le 2
   have henc := encIP_injective n hn2
   set Y1 : Ω → Bits (2 * h) := fun ω => prefixBits (yf (B ω)) with hY1
@@ -119,11 +119,11 @@ theorem ip_bits_dev (h m0 d : ℕ) {P : Ω → ℝ} (hP : ∀ ω, 0 ≤ P ω) {A
   have hI' : Indep P (fun ω => xf (A ω)) (fun ω => (Y1 ω, (prefixBits (y'f (B ω)) : Bits (2 * h)))) :=
     indep_comp xf (fun b => ((prefixBits (yf b) : Bits (2 * h)), (prefixBits (y'f b) : Bits (2 * h))))
       hI
-  rw [dev_indep_extra hP hI' (fun x y1 => ipOut h m0 x y1)]
+  rw [dev_indep_extra hP hI' (fun x y1 => ipOut Pc h m0 x y1)]
   -- the bijection at the output
   set R : Ω → ZMod (ipMod m0 : ℕ) := fun ω =>
     redM n (ipMod m0) (IP (encIP n (X1 ω)) (encIP n (Y1 ω))) with hR
-  have h1 : dev P (fun ω => ipOut h m0 (xf (A ω)) (Y1 ω)) Y1 ≤ dev P R Y1 := by
+  have h1 : dev P (fun ω => ipOut Pc h m0 (xf (A ω)) (Y1 ω)) Y1 ≤ dev P R Y1 := by
     refine dev_out_le P R Y1 (ipEquiv m0) fun r' => ?_
     have : (univ.filter fun r => ipEquiv m0 r = r').card = 1 := by
       rw [Finset.card_eq_one]; refine ⟨(ipEquiv m0).symm r', ?_⟩

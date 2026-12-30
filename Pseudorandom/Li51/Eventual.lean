@@ -121,10 +121,11 @@ lemma ev_gcd : ∀ᶠ d : ℕ in atTop, (2 : ℝ) ^ (-(ST_prime_field_eps βc / 
 lemma ev_gC : ∀ᶠ d : ℕ in atTop, (2 : ℝ) ^ (-(β44 * m0 d)) ≤ g d :=
   ev_exp_of (γ_lt (by simp only [min_le_iff, le_refl, true_or, or_true])) C_ge
 
-lemma ev_gD : ∀ᶠ d : ℕ in atTop, Dd d ≤ g d := by
-  filter_upwards [ev_poly_exp (A := 1 / 2) (B := 13 / 2) (c := 1 / 25) 2 (by norm_num)
-    (γ_lt (by simp only [min_le_iff, le_refl, true_or, or_true]))] with d hd
-  exact (Dd_le d).trans hd
+/-- The bound of `Dd_le`, which does not depend on the choice of the primes, is at most `g d`. -/
+lemma ev_gD : ∀ᶠ d : ℕ in atTop,
+    ((1 / 2) * d + 13 / 2) * (2 : ℝ) ^ (-((1 / 25 : ℝ) * d - 2)) ≤ g d :=
+  ev_poly_exp (A := 1 / 2) (B := 13 / 2) (c := 1 / 25) 2 (by norm_num)
+    (γ_lt (by simp only [min_le_iff, le_refl, true_or, or_true]))
 
 lemma ev_gK (K : ℝ) : ∀ᶠ d : ℕ in atTop, K * g d ≤ (2 : ℝ) ^ (-(γ / 2 * d)) := by
   filter_upwards [ev_poly_exp (A := 0) (B := K) (c := γ) 0 le_rfl (by linarith [γ_pos] :

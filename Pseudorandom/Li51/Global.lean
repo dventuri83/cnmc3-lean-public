@@ -43,7 +43,7 @@ lemma wme_of_minEnt {γ : Type} [DecidableEq γ] {P : Ω → ℝ} {Y : Ω → γ
 set_option maxHeartbeats 4000000 in
 set_option synthInstance.maxSize 16384 in
 /-- **The chain of fixings.** -/
-theorem chain_bound (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ ω, 0 ≤ P ω) {A : Ω → α}
+theorem chain_bound (Pc : PrimeChoice) (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ ω, 0 ≤ P ω) {A : Ω → α}
     {B : Ω → β} (hI : Indep P A B) (xf x'f : α → Bits d) (yf y'f : β → Bits d)
     (y1f : Bits d → Y1) (vf : Bits d → Y1 → Fin 10 → Bits m0)
     {cnd : (Fin 10 → Bits m0) → Adv → Fin 11 → Bits m0} {kC kR εC : ℝ}
@@ -78,9 +78,9 @@ theorem chain_bound (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ �
       2 * (2 : ℝ) ^ (-(u : ℝ))) + (2 : ℝ) ^ (2 * ((lvA m0 I : ℝ) + 1) -
         ((9 / 10 : ℝ) * (2 * ((lvA m0 I : ℝ) + 1)) - e1)) * (2 : ℝ) ^ (-(uh : ℝ)) ≤ 1) :
     dev P (fun ω => cbOut t ℓ u mo d (lvA m0 I) rh adv (xf (A ω)) (yf (B ω))
-        (rowsOf m0 I (cnd (vf (xf (A ω)) (y1f (yf (B ω)))) a)))
+        (rowsOf Pc m0 I (cnd (vf (xf (A ω)) (y1f (yf (B ω)))) a)))
       (fun ω => (cbOut t ℓ u mo d (lvA m0 I) rh adv (x'f (A ω)) (y'f (B ω))
-        (rowsOf m0 I (cnd (vf (x'f (A ω)) (y1f (y'f (B ω)))) a')), B ω)) ≤
+        (rowsOf Pc m0 I (cnd (vf (x'f (A ω)) (y1f (y'f (B ω)))) a')), B ω)) ≤
       ((2 : ℝ) ^ (-s1) + 3 * D + εC + 11 * (2 : ℝ) ^ (-e3) +
         (((9 ^ ℓ * (4 * (2 : ℝ) ^ (-(u : ℝ)) + 3 * ((2 : ℝ) ^ (2 * ((lvA m0 I : ℝ) + 1) -
           ((9 / 10 : ℝ) * (2 * ((lvA m0 I : ℝ) + 1)) - e1)) * (2 : ℝ) ^ (-(uh : ℝ)))) +
@@ -138,9 +138,9 @@ theorem chain_bound (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ �
     (wme_mono hP20 hkC hV2)
   -- step 5: every part
   set Out : Ω → Bits mo := fun ω => cbOut t ℓ u mo d (lvA m0 I) rh adv (xf (A ω)) (yf (B ω))
-    (rowsOf m0 I (cnd (vf (xf (A ω)) (y1f (yf (B ω)))) a)) with hOut
+    (rowsOf Pc m0 I (cnd (vf (xf (A ω)) (y1f (yf (B ω)))) a)) with hOut
   set Cd : Ω → Bits mo × β := fun ω => (cbOut t ℓ u mo d (lvA m0 I) rh adv (x'f (A ω)) (y'f (B ω))
-    (rowsOf m0 I (cnd (vf (x'f (A ω)) (y1f (y'f (B ω)))) a')), B ω) with hCd
+    (rowsOf Pc m0 I (cnd (vf (x'f (A ω)) (y1f (y'f (B ω)))) a')), B ω) with hCd
   set cR : ℝ := ((9 ^ ℓ * (4 * (2 : ℝ) ^ (-(u : ℝ)) + 3 * ((2 : ℝ) ^ (2 * ((lvA m0 I : ℝ) + 1) -
       ((9 / 10 : ℝ) * (2 * ((lvA m0 I : ℝ) + 1)) - e1)) * (2 : ℝ) ^ (-(uh : ℝ)))) +
       (2 : ℝ) ^ (-s7)) +
@@ -161,7 +161,7 @@ theorem chain_bound (t ℓ u mo d m0 I rh uh : ℕ) {P : Ω → ℝ} (hP : ∀ �
     by_cases heavy : mass P2 ≤ (2 : ℝ) ^ e3 * mass (Pj j)
     · have hXj : CondMinEnt (Pj j) (fun ω => xf (A ω)) Z1 (kX0 - 1 - e3) :=
         cme_of_mass (hPjle j) heavy hX2
-      have hr := row_bound t ℓ u mo d m0 I rh uh (hPj0 j) hMj xf x'f yf y'f
+      have hr := row_bound Pc t ℓ u mo d m0 I rh uh (hPj0 j) hMj xf x'f yf y'f
         (fun x z => cnd (vf (xf x) z.1) a) (fun x z => cnd (vf (x'f x) z.2) a') adv hadv e j
         hβc hβδ hβ1 hI1 hI2 hL hLδ hkR (hrow j) hYj hXj hs7 hb hrh hlogd hkY hlogX hlogY
         hX0n hY0n hkx0 hny hsmall

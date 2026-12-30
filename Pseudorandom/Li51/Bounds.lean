@@ -78,26 +78,26 @@ lemma hh_ge (d : ℕ) : 3 * (d : ℝ) / 20 - 1 ≤ hh d := by
 /-! ### The inner-product error -/
 
 /-- The error of the inner product step (`ip_bits_dev` with `k = 0.9d`). -/
-noncomputable def Dd (d : ℕ) : ℝ :=
-  (1 / 2) * (((ipMod (m0 d) : ℕ) : ℝ) * (6 * Real.log (ipPrime (hh d) : ℕ) + 6) *
-    (ipPrime (hh d) : ℕ) *
+noncomputable def Dd (Pc : PrimeChoice) (d : ℕ) : ℝ :=
+  (1 / 2) * (((ipMod (m0 d) : ℕ) : ℝ) * (6 * Real.log (ipPrime Pc (hh d) : ℕ) + 6) *
+    (ipPrime Pc (hh d) : ℕ) *
       (2 : ℝ) ^ (-((0.9 * (d : ℝ) - (d - 2 * hh d) + (0.9 * (d : ℝ) - (d - 2 * hh d))) / 2)) +
-    ((ipMod (m0 d) : ℕ) : ℝ) / (ipPrime (hh d) : ℕ))
+    ((ipMod (m0 d) : ℕ) : ℝ) / (ipPrime Pc (hh d) : ℕ))
 
-lemma Dd_nonneg (d : ℕ) : 0 ≤ Dd d := by
+lemma Dd_nonneg (Pc : PrimeChoice) (d : ℕ) : 0 ≤ Dd Pc d := by
   unfold Dd
-  have hn : (1 : ℝ) ≤ (ipPrime (hh d) : ℕ) := by exact_mod_cast (ipPrime (hh d)).pos
+  have hn : (1 : ℝ) ≤ (ipPrime Pc (hh d) : ℕ) := by exact_mod_cast (ipPrime Pc (hh d)).pos
   have := Real.log_nonneg hn
   positivity
 
-lemma Dd_le (d : ℕ) : Dd d ≤ ((1 / 2) * d + 13 / 2) * (2 : ℝ) ^ (-((1 / 25 : ℝ) * d - 2)) := by
+lemma Dd_le (Pc : PrimeChoice) (d : ℕ) : Dd Pc d ≤ ((1 / 2) * d + 13 / 2) * (2 : ℝ) ^ (-((1 / 25 : ℝ) * d - 2)) := by
   set h := hh d
-  set n : ℝ := ((ipPrime h : ℕ) : ℝ) with hn
+  set n : ℝ := ((ipPrime Pc h : ℕ) : ℝ) with hn
   have hn1 : (2 : ℝ) ^ (h : ℝ) < n := by
-    rw [Real.rpow_natCast, hn]; exact_mod_cast (nextPrime_spec h).1
+    rw [Real.rpow_natCast, hn]; exact_mod_cast Pc.gt h
   have hn2 : n ≤ (2 : ℝ) ^ ((h : ℝ) + 1) := by
     rw [show (h : ℝ) + 1 = ((h + 1 : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast, hn]
-    exact_mod_cast nextPrime_le h
+    exact_mod_cast Pc.le h
   have hnpos : 0 < n := lt_trans (by positivity) hn1
   have hM : ((ipMod (m0 d) : ℕ) : ℝ) = (2 : ℝ) ^ ((10 * m0 d : ℕ) : ℝ) := by
     rw [Real.rpow_natCast]; simp [ipMod]

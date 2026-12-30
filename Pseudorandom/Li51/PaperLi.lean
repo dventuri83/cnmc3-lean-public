@@ -86,6 +86,38 @@ threshold `exists_hash_threshold`, which does not mention the fields). -/
 section Closed
 
 
+/-- **Theorem 2.8, (i), (ii) and (iii) for every choice of the primes**: as `theorem_2_8_closed`, for the correlation breaker
+`liFamP Q` built with any primes `Q` (one prime in each window `(2^a, 2^{a+1}]` for each of the
+three uses: the extractor of Theorem 4.4, the inner product and the levels of the somewhere
+condenser). The constant and the threshold `n₀` are the same for all `Q`. -/
+theorem theorem_2_8_closed_primes :
+    ∃ c : ℚ, 0 < c ∧ c ≤ 1 / 4 ∧ ∃ n₀ : ℕ, ∀ Q : LiPrimes,
+    ∀ (KH : ℕ → Type) [∀ j, Field (KH j)] [∀ j, DecidableEq (KH j)]
+      (eH : ∀ j, Bits (j + 1) ≃ KH j) (hH : ∀ j, XorAdd (eH j)),
+    ∀ n : ℕ, n₀ ≤ n → ∀ l : ℕ, (l : ℝ) ≤ c * n →
+    ∀ (L K : Type) [Field L] [Field K]
+      (eL : Bits (shN1 liC n) ≃ L) (eK : Bits (shR liC n) ≃ K), XorAdd eL → XorAdd eK →
+    IsNMExt (paperExt (liFamP Q) (hashFam KH eH hH) n eL eK l) ((1 - c) * n)
+        ((2 : ℝ) ^ (-(c * n : ℝ))) ∧
+      (∀ z : Bits l, (univ.filter fun p : Bits n × Bits n =>
+        FirstOne p.1 ∧ FirstOne p.2 ∧
+          paperExt (liFamP Q) (hashFam KH eH hH) n eL eK l p.1 p.2 = z).card *
+          2 ^ (l + 2) = 2 ^ (2 * n)) ∧
+      ∀ z : Bits l, ∃ h : (onePre (paperExt (liFamP Q) (hashFam KH eH hH) n eL eK l) z).Nonempty,
+        paperSamp (liFamP Q) (hashFam KH eH hH) n eL eK l z =
+          unif (onePre (paperExt (liFamP Q) (hashFam KH eH hH) n eL eK l) z) h := by
+  obtain ⟨c, h0, h1, h⟩ := theorem_2_8_unif (αie := 1 / 10) (Cie := 12) liC_gt liCv_pos
+    (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨n₀, hn⟩ := h liD0 exists_hash_threshold.choose
+  obtain ⟨n₁, hs⟩ := layout_sizes (C := liC) (by linarith [liC_gt])
+  refine ⟨c, h0, h1, max n₀ n₁, fun Q KH _ _ eH hH n hn01 l hl L K _ _ eL eK hL hK => ?_⟩
+  obtain ⟨hnm, hbal⟩ := hn (liFamP Q) (hashFam KH eH hH) le_rfl le_rfl n (le_of_max_le_left hn01)
+    l hl
+    L K eL eK hL hK
+  obtain ⟨hlay, hr, hr1⟩ := hs n (le_of_max_le_right hn01)
+  exact ⟨hnm, hbal, fun z => paperSamp_uniform (liFamP Q) KH eH hH eL eK l hlay hr hr1
+    (oneBalanced_lastOne hbal) z⟩
+
 /-- **Theorem 2.8**, (i), (ii) and (iii), for the extractor `paperExt liFam (hashFam KH eH hH)`.
 (iii) is for the sampler `paperSamp` (`Explicit/Sampler.lean`): on input `z` it outputs a uniform
 pair of `onePre Ext z`, the set of pairs in (ii). -/
@@ -104,16 +136,47 @@ theorem theorem_2_8_closed :
       ∀ z : Bits l, ∃ h : (onePre (paperExt liFam (hashFam KH eH hH) n eL eK l) z).Nonempty,
         paperSamp liFam (hashFam KH eH hH) n eL eK l z =
           unif (onePre (paperExt liFam (hashFam KH eH hH) n eL eK l) z) h := by
-  obtain ⟨c, h0, h1, h⟩ := theorem_2_8_unif (αie := 1 / 10) (Cie := 12) liC_gt liCv_pos
+  obtain ⟨c0, h0, h1, n₀, h⟩ := theorem_2_8_closed_primes
+  exact ⟨c0, h0, h1, n₀, h LiPrimes.least⟩
+
+/-- **Theorem 4.3 for every choice of the primes**: as `theorem_4_3_closed`, for the correlation breaker
+`liFamP Q` built with any primes `Q` (one prime in each window `(2^a, 2^{a+1}]` for each of the
+three uses: the extractor of Theorem 4.4, the inner product and the levels of the somewhere
+condenser). The constant and the threshold `n₀` are the same for all `Q`. -/
+theorem theorem_4_3_closed_primes :
+    ∃ cmsg : ℝ, 0 < cmsg ∧ ∃ n₀ : ℕ, ∀ Q : LiPrimes,
+    ∀ (KH : ℕ → Type) [∀ j, Field (KH j)] [∀ j, DecidableEq (KH j)]
+      (eH : ∀ j, Bits (j + 1) ≃ KH j) (hH : ∀ j, XorAdd (eH j)),
+    ∀ e : ℕ,
+      n₀ ≤ 3 * e → ∀ (F : Type) [Field F] [DecidableEq F] (eF : Bits e ≃ F), XorAdd eF →
+      ∀ (L K : Type) [Field L] [Field K] (eL : Bits (shN1 liC (3 * e)) ≃ L)
+        (eK : Bits (shR liC (3 * e)) ≃ K), XorAdd eL → XorAdd eK →
+      let k : ℕ := ⌊cmsg * ((3 * e : ℕ) : ℝ)⌋₊
+      let Ext : Bits (3 * e) → Bits (3 * e) → Bits (19 * k + k) :=
+        paperExt (liFamP Q) (hashFam KH eH hH) (3 * e) eL eK (19 * k + k)
+      1 ≤ k ∧ cmsg * ((3 * e : ℕ) : ℝ) / 2 ≤ k ∧
+      ∃ C : Code (fun _ : Fin 3 => Bits (3 * e)) (Bits k),
+        C.Dec = explicitDec eF Ext ∧
+        (∀ μ, C.Enc μ =
+          explicitEnc eF (paperSamp (liFamP Q) (hashFam KH eH hH) (3 * e) eL eK (19 * k + k)) μ) ∧
+        (∀ μ, ∃ (Γμ : Finset (Word fun _ : Fin 3 => Bits (3 * e))) (h : Γμ.Nonempty),
+          (∀ γ, γ ∈ Γμ ↔ C.Dec γ = some μ) ∧ C.Enc μ = unif Γμ h) ∧
+        C.IsCNM .superStrong
+          (fun q => min 1 ((2 : ℝ) ^ (1 - (k : ℝ)) + 10 * q * (2 : ℝ) ^ (-(2 * k : ℝ)))) := by
+  obtain ⟨cmsg, h0, h⟩ := theorem_4_3_unif (αie := 1 / 10) (Cie := 12) liC_gt liCv_pos
     (by norm_num) (by norm_num) (by norm_num)
-  obtain ⟨n₀, hn⟩ := h liFam.d₀ exists_hash_threshold.choose
+  obtain ⟨n₀, hn⟩ := h liD0 exists_hash_threshold.choose
   obtain ⟨n₁, hs⟩ := layout_sizes (C := liC) (by linarith [liC_gt])
-  refine ⟨c, h0, h1, max n₀ n₁, fun KH _ _ eH hH n hn01 l hl L K _ _ eL eK hL hK => ?_⟩
-  obtain ⟨hnm, hbal⟩ := hn liFam (hashFam KH eH hH) le_rfl le_rfl n (le_of_max_le_left hn01) l hl
-    L K eL eK hL hK
-  obtain ⟨hlay, hr, hr1⟩ := hs n (le_of_max_le_right hn01)
-  exact ⟨hnm, hbal, fun z => paperSamp_uniform liFam KH eH hH eL eK l hlay hr hr1
-    (oneBalanced_lastOne hbal) z⟩
+  refine ⟨cmsg, h0, max n₀ n₁, fun Q KH _ _ eH hH e he F _ _ eF hF L K _ _ eL eK hL hK => ?_⟩
+  obtain ⟨hk1, hk2, C, hdec, henc, hcnm⟩ := hn (liFamP Q) (hashFam KH eH hH) le_rfl le_rfl e
+    (le_of_max_le_left he) F eF hF L K eL eK hL hK
+  obtain ⟨hlay, hr, hr1⟩ := hs (3 * e) (le_of_max_le_right he)
+  haveI := Fintype.ofEquiv _ eF
+  haveI := hF.charP
+  obtain ⟨hD, hE⟩ := code_algorithmic (by omega) hF _ _
+    (fun μ => paperSamp_uniform (liFamP Q) KH eH hH eL eK _ hlay hr hr1
+      (lastOne_of_code hk1 _ C hdec henc) (target μ)) C hdec henc
+  exact ⟨hk1, hk2, C, hD, hE, henc, hcnm⟩
 
 /-- **Theorem 4.3** for the explicit code built from `paperExt liFam (hashFam KH eH hH)`: no
 hypothesis besides the parameters (fields and their encodings) of the construction. The decoder
@@ -140,20 +203,8 @@ theorem theorem_4_3_closed :
           (∀ γ, γ ∈ Γμ ↔ C.Dec γ = some μ) ∧ C.Enc μ = unif Γμ h) ∧
         C.IsCNM .superStrong
           (fun q => min 1 ((2 : ℝ) ^ (1 - (k : ℝ)) + 10 * q * (2 : ℝ) ^ (-(2 * k : ℝ)))) := by
-  obtain ⟨cmsg, h0, h⟩ := theorem_4_3_unif (αie := 1 / 10) (Cie := 12) liC_gt liCv_pos
-    (by norm_num) (by norm_num) (by norm_num)
-  obtain ⟨n₀, hn⟩ := h liFam.d₀ exists_hash_threshold.choose
-  obtain ⟨n₁, hs⟩ := layout_sizes (C := liC) (by linarith [liC_gt])
-  refine ⟨cmsg, h0, max n₀ n₁, fun KH _ _ eH hH e he F _ _ eF hF L K _ _ eL eK hL hK => ?_⟩
-  obtain ⟨hk1, hk2, C, hdec, henc, hcnm⟩ := hn liFam (hashFam KH eH hH) le_rfl le_rfl e
-    (le_of_max_le_left he) F eF hF L K eL eK hL hK
-  obtain ⟨hlay, hr, hr1⟩ := hs (3 * e) (le_of_max_le_right he)
-  haveI := Fintype.ofEquiv _ eF
-  haveI := hF.charP
-  obtain ⟨hD, hE⟩ := code_algorithmic (by omega) hF _ _
-    (fun μ => paperSamp_uniform liFam KH eH hH eL eK _ hlay hr hr1
-      (lastOne_of_code hk1 _ C hdec henc) (target μ)) C hdec henc
-  exact ⟨hk1, hk2, C, hD, hE, henc, hcnm⟩
+  obtain ⟨c0, h0, n₀, h⟩ := theorem_4_3_closed_primes
+  exact ⟨c0, h0, n₀, h LiPrimes.least⟩
 
 end Closed
 

@@ -45,6 +45,9 @@ Hence there are two forms of Theorem 4.3:
 
 The files `Pseudorandom/Li51/NOTES.md` and `Pseudorandom/Li17/NOTES.md` describe the variants and the differences from the
 functions of Li. In the variant for (L1), some constants are only proved to exist, and Lean does not compute them.
+The variant for (L1) works in prime fields in three places, and the primes are parameters: the
+theorems `theorem_4_3_closed_full_primes` and `remark_4_5_closed` hold for every choice of one prime
+in each window `(2^a, 2^{a+1}]`, with the same constants (Remark 4.5 for this variant).
 
 ### What is not covered
 
@@ -53,8 +56,6 @@ functions of Li. In the variant for (L1), some constants are only proved to exis
   functions of Li, in case (a) given the prime (Lemmas C.9 and C.23, Theorems C.28 and C.30, Corollary C.31). Its proofs
   use the running times of the cited results (L1), (L1♭) and (L2), and Shoup's algorithm for irreducible polynomials
   [Shoup90].
-* For the variant in case (a), the claim that the prime can be arbitrary. `remark_4_5` proves it under the hypothesis
-  that (L1) holds for every prime.
 * Some remarks. The complete list is at the end of [STATEMENTS.md](STATEMENTS.md).
 
 ## Build and check

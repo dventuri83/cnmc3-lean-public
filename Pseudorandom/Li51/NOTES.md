@@ -93,8 +93,12 @@ product, so `0.9d - (d - 2hh) ≈ 0.2d`), `μ = ⌊67 β44 m0⌋`. In the proof:
 * Binary notation: the encodings inside the construction are explicit binary maps: `encB`
   (`AdvCB/Theorem44.lean`, the number with the binary digits of `y` then of `α`), `embB` (the
   binary digits of the output of the extractor), `ipEquiv` (`IPBits.lean`, the `10 m₀` binary
-  digits of the value modulo `2^{10m₀}`, cut into blocks), `encIP`, `bitsOf`, `bitsNat`. The prime
-  `ipPrime h` (and `prW q`) is the least prime above `2^h` (in `(2^q, 2^{q+1}]`), via `Nat.find`.
+  digits of the value modulo `2^{10m₀}`, cut into blocks), `encIP`, `bitsOf`, `bitsNat`. The primes
+  are parameters: `Q : LiPrimes` chooses one prime in each window `(2^a, 2^{a+1}]` for each of the
+  three uses (`Q.cz` for the extractor of Theorem 4.4, `Q.ip` for the inner product, `Q.cond` for
+  the levels of the somewhere condenser), and the proofs use only that each is a prime in its
+  window. `liCB`, `liFam` take the least prime in each window (`LiPrimes.least`, via `Nat.find`);
+  `liCBP Q`, `liFamP Q` are the construction for any `Q`, with the same constants and `liD0`.
 * The fields of the hash inside `liCB` (`linHash`, `LinExt/Hash.lean`) are fixed fields
   `HField b` of size `2^{b+1}` with an encoding `hEnc b` as bit strings that satisfies `XorAdd`,
   chosen by `Classical.choose` from `encodings_exist`. They are NOT parameters (unlike the fields of

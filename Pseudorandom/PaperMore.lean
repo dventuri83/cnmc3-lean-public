@@ -3,6 +3,9 @@
 
 * `theorem_4_3_closed_full`, `theorem_4_3_b_closed_full`: the theorems `theorem_4_3_full` and
   `theorem_4_3_b_full` for the functions of (L1), (L1♭), (L2) that are defined and proved in Lean;
+* `theorem_4_3_closed_full_primes`: `theorem_4_3_closed_full` for every choice of the primes of the
+  variant of (L1), with the same constants; `remark_4_5_closed`: the adversary may choose the
+  primes (the form of Remark 4.5 for this variant);
 * `rate_4_3`, `rate_4_3_b`: the last paragraph of Theorem 4.3, stated only with the definitions of
   Section 2. The code of (a) has messages of `Ω(n)` bits and error `2^{-Ω(n)}` against `2^{Ω(n)}`
   queries. The code of (b) has messages of `Θ(n/log n)` bits and error `2^{-Ω(n/log n)}` against
@@ -42,6 +45,79 @@ theorem theorem_4_3_closed_full :
     (by norm_num) (by norm_num) (by norm_num)
   obtain ⟨n₀, hn⟩ := h liFam.d₀ exists_hash_threshold.choose
   exact ⟨cmsg, h0, n₀, fun KH _ _ eH hH => hn liFam (hashFam KH eH hH) le_rfl le_rfl⟩
+
+/-- **Theorem 4.3(a) with no hypothesis, for every choice of the primes** (the form of Remark 4.5
+for the variant of (L1) defined in Lean): `theorem_4_3_closed_full` for the correlation breaker
+`liFamP Q`, where `Q` chooses one prime in each window `(2^a, 2^{a+1}]` for each of its three uses
+(the extractor of Theorem 4.4, the inner product, the levels of the somewhere condenser). The
+constant `c_msg`, the threshold `n₀`, `k` and `ε(q)` are the same for every `Q`;
+`theorem_4_3_closed_full` is the case `Q = LiPrimes.least`. -/
+theorem theorem_4_3_closed_full_primes :
+    ∃ cmsg : ℚ, 0 < cmsg ∧ ∃ n₀ : ℕ, ∀ Q : LiPrimes,
+    ∀ (KH : ℕ → Type) [∀ j, Field (KH j)] [∀ j, DecidableEq (KH j)]
+      (eH : ∀ j, Bits (j + 1) ≃ KH j) (hH : ∀ j, XorAdd (eH j)),
+    ∀ e : ℕ,
+      n₀ ≤ 3 * e → ∀ (F : Type) [Field F] [DecidableEq F] (eF : Bits e ≃ F), XorAdd eF →
+      ∀ (L K : Type) [Field L] [Field K] (eL : Bits (shN1 liC (3 * e)) ≃ L)
+        (eK : Bits (shR liC (3 * e)) ≃ K), XorAdd eL → XorAdd eK →
+      let k : ℕ := ⌊(cmsg : ℝ) * ((3 * e : ℕ) : ℝ)⌋₊
+      let Ext : Bits (3 * e) → Bits (3 * e) → Bits (19 * k + k) :=
+        paperExt (liFamP Q) (hashFam KH eH hH) (3 * e) eL eK (19 * k + k)
+      1 ≤ k ∧ (cmsg : ℝ) * ((3 * e : ℕ) : ℝ) / 2 ≤ k ∧ (k : ℝ) ≤ cmsg * ((3 * e : ℕ) : ℝ) ∧
+      ∃ C : Code (fun _ : Fin 3 => Bits (3 * e)) (Bits k),
+        C.Dec = explicitDec eF Ext ∧
+        (∀ μ, C.Enc μ = explicitEnc eF (paperSamp (liFamP Q) (hashFam KH eH hH) (3 * e) eL eK (19 * k + k)) μ) ∧
+        (∀ μ, ∃ (Γμ : Finset (Word fun _ : Fin 3 => Bits (3 * e))) (h : Γμ.Nonempty),
+          (∀ γ, γ ∈ Γμ ↔ C.Dec γ = some μ) ∧ C.Enc μ = unif Γμ h) ∧
+        C.IsCNM .superStrong
+          (fun q => min 1 ((2 : ℝ) ^ (1 - (k : ℝ)) + 10 * q * (2 : ℝ) ^ (-(2 * k : ℝ)))) ∧
+        ∀ q : ℕ, q ≤ 2 ^ k → C.IsSecure .superStrong q ((2 : ℝ) ^ (4 - (k : ℝ))) := by
+  obtain ⟨cmsg, h0, h⟩ := theorem_4_3_full (αie := 1 / 10) (Cie := 12) liC_gt liCv_pos
+    (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨n₀, hn⟩ := h liD0 exists_hash_threshold.choose
+  exact ⟨cmsg, h0, n₀, fun Q KH _ _ eH hH => hn (liFamP Q) (hashFam KH eH hH) le_rfl le_rfl⟩
+
+/-- The code of Theorem 4.3(a) for the variant of (L1) defined in Lean, in which the public string is
+the choice `Q` of the primes, sampled from `P`. -/
+noncomputable def liPrimesCode {αie Cie : ℝ} (F2 : IEFam αie Cie) {e k : ℕ} {F : Type} [Field F]
+    [DecidableEq F] (eF : Bits e ≃ F) {L K : Type} [Field L] [Field K]
+    (eL : Bits (shN1 liC (3 * e)) ≃ L) (eK : Bits (shR liC (3 * e)) ≃ K) (P : PMF LiPrimes) :
+    CRSCode LiPrimes (fun _ : Fin 3 => Bits (3 * e)) (Bits k) where
+  Gen := P
+  Enc Q := explicitEnc eF (paperSamp (liFamP Q) F2 (3 * e) eL eK (19 * k + k))
+  Dec Q := explicitDec eF (paperExt (liFamP Q) F2 (3 * e) eL eK (19 * k + k))
+
+/-- **Remark 4.5 for the variant of (L1) defined in Lean, with no hypothesis**: the adversary may
+choose the primes. For every law `P` on the choices `Q` of the primes, the code whose public string
+is `Q ← P` is correct and, for every `q`, `(q, ε(q))`-secure against adversaries that know `Q`, with
+the `c_msg`, `n₀` and `ε(q)` of `theorem_4_3_closed_full_primes`. -/
+theorem remark_4_5_closed :
+    ∃ cmsg : ℚ, 0 < cmsg ∧ ∃ n₀ : ℕ,
+    ∀ (KH : ℕ → Type) [∀ j, Field (KH j)] [∀ j, DecidableEq (KH j)]
+      (eH : ∀ j, Bits (j + 1) ≃ KH j) (hH : ∀ j, XorAdd (eH j)),
+    ∀ e : ℕ,
+      n₀ ≤ 3 * e → ∀ (F : Type) [Field F] [DecidableEq F] (eF : Bits e ≃ F), XorAdd eF →
+      ∀ (L K : Type) [Field L] [Field K] (eL : Bits (shN1 liC (3 * e)) ≃ L)
+        (eK : Bits (shR liC (3 * e)) ≃ K), XorAdd eL → XorAdd eK →
+      let k : ℕ := ⌊(cmsg : ℝ) * ((3 * e : ℕ) : ℝ)⌋₊
+      ∀ P : PMF LiPrimes,
+        (liPrimesCode (k := k) (hashFam KH eH hH) eF eL eK P).IsCorrect 0 ∧
+        ∀ q : ℕ, (liPrimesCode (k := k) (hashFam KH eH hH) eF eL eK P).IsSecure .superStrong q
+          (min 1 ((2 : ℝ) ^ (1 - (k : ℝ)) + 10 * q * (2 : ℝ) ^ (-(2 * k : ℝ)))) := by
+  obtain ⟨cmsg, h0, n₀, h⟩ := theorem_4_3_closed_full_primes
+  refine ⟨cmsg, h0, n₀, fun KH _ _ eH hH e he F _ _ eF hF L K _ _ eL eK hL hK P => ?_⟩
+  have key := fun Q : LiPrimes => h Q KH eH hH e he F eF hF L K eL eK hL hK
+  have hgood : (1 : ℝ) - 0 ≤ (P.toOuterMeasure Set.univ).toReal := by
+    rw [(PMF.toOuterMeasure_apply_eq_one_iff P _).2 (Set.subset_univ _)]; simp
+  refine ⟨(liPrimesCode (hashFam KH eH hH) eF eL eK P).isCorrect_of_good Set.univ hgood
+    fun Q _ => ?_, fun q => ?_⟩
+  · obtain ⟨-, -, -, D, hD, hE, -⟩ := key Q
+    exact ⟨D, funext hE, hD⟩
+  · rw [← zero_add (min 1 _)]
+    refine (liPrimesCode (hashFam KH eH hH) eF eL eK P).isSecure_of_good .superStrong Set.univ
+      (by positivity) hgood fun Q _ => ?_
+    obtain ⟨-, -, -, D, hD, hE, -, hs, -⟩ := key Q
+    exact ⟨D, funext hE, hD, hs q⟩
 
 /-- **`theorem_4_3_b_full` with no hypothesis**, for the functions `cb17Fam` and `hashFam`: `theorem_4_3_b_closed` with a
 rational constant, an upper bound on `k`, and `ε(q) ≤ 2^{4-k}` for every `q ≤ 2^k`. -/
