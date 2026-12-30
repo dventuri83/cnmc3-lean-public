@@ -2,7 +2,7 @@
 
 This repository contains the Lean 4 formalization of the paper
 
-> Daniele Venturi. *Continuously Non-Malleable Codes in Three Split States*. December 29, 2026.
+> Daniele Venturi. *Continuously Non-Malleable Codes in Three Split States*. December 30, 2026.
 
 A non-malleable code encodes a message so that a tampered codeword decodes either to the original message
 or to an unrelated one. In the split-state model the codeword has several states, and the adversary tampers
