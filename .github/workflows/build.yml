@@ -24,5 +24,7 @@ jobs:
         with:
           test: "false"
           lint: "false"
+          # The cache of `.lake` is so large that saving it can fill the disk of the runner.
+          use-github-cache: "false"
       - name: Check the axioms of the final theorems
         run: lake env lean CheckAxioms.lean
