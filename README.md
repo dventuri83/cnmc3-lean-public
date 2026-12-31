@@ -2,7 +2,8 @@
 
 This repository contains the Lean 4 formalization of the paper
 
-> Daniele Venturi. *Continuously Non-Malleable Codes in Three Split States*. December 30, 2026.
+> Daniele Venturi. *Continuously Non-Malleable Codes in Three Split States*. Cryptology ePrint Archive, Paper [2026/3687](https://eprint.iacr.org/2026/3687),
+> version of December 30, 2026.
 
 A non-malleable code encodes a message so that a tampered codeword decodes either to the original message
 or to an unrelated one. In the split-state model the codeword has several states, and the adversary tampers
@@ -135,6 +136,20 @@ Everything is built on [Mathlib](https://github.com/leanprover-community/mathlib
 * [CL22] E. Chattopadhyay, J.-J. Liao. Extractors for sum of two sources. STOC 2022.
 * [GUV09] V. Guruswami, C. Umans, S. Vadhan. Unbalanced expanders and randomness extractors from Parvaresh–Vardy codes. Journal of the ACM 56(4), 2009.
 
+## Citation
+
+Please cite the paper:
+
+```bibtex
+@misc{cryptoeprint:2026/3687,
+      author = {Daniele Venturi},
+      title = {Continuously Non-Malleable Codes in Three Split States},
+      howpublished = {Cryptology {ePrint} Archive, Paper 2026/3687},
+      year = {2026},
+      url = {https://eprint.iacr.org/2026/3687}
+}
+```
+
 ## Licence
 
-Apache License 2.0, see [LICENSE](LICENSE). The parts that come from the projects above keep their own licence files. To cite this work, see [CITATION.cff](CITATION.cff).
+Apache License 2.0, see [LICENSE](LICENSE). The parts that come from the projects above keep their own licence files.

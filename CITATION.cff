@@ -9,10 +9,14 @@ authors:
     given-names: Daniele
     affiliation: "Sapienza University of Rome"
 preferred-citation:
-  type: unpublished
+  type: report
   title: "Continuously Non-Malleable Codes in Three Split States"
   authors:
     - family-names: Venturi
       given-names: Daniele
       affiliation: "Sapienza University of Rome"
+  institution:
+    name: "Cryptology ePrint Archive"
+  number: "2026/3687"
   year: 2026
+  url: "https://eprint.iacr.org/2026/3687"
